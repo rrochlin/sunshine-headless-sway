@@ -55,7 +55,9 @@ detect_de() {
 
     if [[ "$de" == *"gnome"* ]] || [[ "$de" == *"unity"* ]] || [[ "$de" == *"budgie"* ]]; then
         echo "gnome"
-    elif [[ "$de" == *"kde"* ]] || [[ "$de" == *"plasma"* ]] || [[ "$de" == *"hypr"* ]]; then
+    elif [[ "$de" == *"hypr"* ]]; then
+        echo "hyprland"
+    elif [[ "$de" == *"kde"* ]] || [[ "$de" == *"plasma"* ]]; then
         echo "kde"
     elif command -v mutter &>/dev/null; then
         echo "gnome"
@@ -75,20 +77,25 @@ if [ "$DETECTED_DE" = "gnome" ]; then
 elif [ "$DETECTED_DE" = "kde" ]; then
     echo "Detected desktop environment: KDE Plasma"
     echo "  → Will strip ID_INPUT tags for input isolation"
+elif [ "$DETECTED_DE" = "hyprland" ]; then
+    echo "Detected desktop environment: Hyprland"
+    echo "  → Will skip udev input isolation; configure Hyprland devices instead"
 else
     echo "Could not auto-detect desktop environment."
     echo ""
     echo "Input isolation method depends on your desktop:"
     echo "  1) GNOME  — uses mutter-device-ignore (targeted, GNOME-only)"
-    echo "  2) KDE    — strips ID_INPUT tags (works with KWin and other compositors)"
+    echo "  2) KDE    — strips ID_INPUT tags (works with KWin and some other compositors)"
+    echo "  3) Hyprland — skip udev stripping; disable Sunshine devices in Hyprland config"
     echo ""
     read -rp "Select your desktop [1/2]: " DE_CHOICE
     case "$DE_CHOICE" in
         1) DETECTED_DE="gnome" ;;
         2) DETECTED_DE="kde" ;;
+        3) DETECTED_DE="hyprland" ;;
         *)
-            echo "Invalid choice. Defaulting to KDE method (works with any compositor)."
-            DETECTED_DE="kde"
+            echo "Invalid choice. Defaulting to Hyprland-safe method (no udev stripping)."
+            DETECTED_DE="hyprland"
             ;;
     esac
 fi
@@ -196,9 +203,16 @@ UDEV_RULE="85-sunshine-input-isolation.rules"
 if [ "$DETECTED_DE" = "gnome" ]; then
     sudo cp "$SCRIPT_DIR/udev/85-sunshine-input-isolation-gnome.rules" "/etc/udev/rules.d/$UDEV_RULE"
     echo "Installed GNOME input isolation rule (mutter-device-ignore)"
-else
+elif [ "$DETECTED_DE" = "kde" ]; then
     sudo cp "$SCRIPT_DIR/udev/85-sunshine-input-isolation-kde.rules" "/etc/udev/rules.d/$UDEV_RULE"
     echo "Installed KDE input isolation rule (ID_INPUT stripping)"
+else
+    cat <<'EOF' | sudo tee "/etc/udev/rules.d/$UDEV_RULE" >/dev/null
+# Hyprland-safe placeholder for Sunshine input isolation.
+# Do not strip ID_INPUT tags for Sunshine passthrough devices on Hyprland.
+# Disable Sunshine devices in Hyprland config instead.
+EOF
+    echo "Installed Hyprland-safe placeholder rule (no ID_INPUT stripping)"
 fi
 sudo udevadm control --reload-rules
 
