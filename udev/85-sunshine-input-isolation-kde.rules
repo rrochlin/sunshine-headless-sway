@@ -1,4 +1,9 @@
-# Strip input capability from Sunshine virtual devices so KWin never sees them.
-# Devices remain accessible to headless Sway via libinput (which reads evdev directly).
-# This works by removing the ID_INPUT tags that KWin uses to discover input devices.
-ACTION=="add|change", SUBSYSTEM=="input", ATTRS{id/vendor}=="beef", ATTRS{id/product}=="dead", ENV{ID_INPUT}="", ENV{ID_INPUT_KEYBOARD}="", ENV{ID_INPUT_MOUSE}="", ENV{ID_INPUT_TOUCHPAD}=""
+# Strip input capability from Sunshine virtual devices so host compositors
+# (KWin/Hyprland/others) never claim them.
+# Devices remain accessible to headless Sway via libinput (evdev directly).
+
+# Legacy Sunshine passthrough VID:PID (0xBEEF:0xDEAD)
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{id/vendor}=="beef", ATTRS{id/product}=="dead", ENV{ID_INPUT}="", ENV{ID_INPUT_KEYBOARD}="", ENV{ID_INPUT_MOUSE}="", ENV{ID_INPUT_TOUCHPAD}="", ENV{ID_INPUT_TOUCHSCREEN}="", ENV{ID_INPUT_TABLET}="", ENV{ID_INPUT_JOYSTICK}=""
+
+# Newer virtual input path observed in the field (ydotoold VID:PID 0x2333:0x6666)
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{id/vendor}=="2333", ATTRS{id/product}=="6666", ENV{ID_INPUT}="", ENV{ID_INPUT_KEYBOARD}="", ENV{ID_INPUT_MOUSE}="", ENV{ID_INPUT_TOUCHPAD}="", ENV{ID_INPUT_TOUCHSCREEN}="", ENV{ID_INPUT_TABLET}="", ENV{ID_INPUT_JOYSTICK}=""

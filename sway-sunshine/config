@@ -21,9 +21,13 @@ input "48879:57005:Touch_passthrough" events enabled
 input "48879:57005:Pen_passthrough" events enabled
 input "1356:3302:Sunshine_PS5_(virtual)_pad_Touchpad" events enabled
 
+# Newer Sunshine/input stacks may expose ydotoold virtual devices.
+input "9011:26214:ydotoold_virtual_device" events enabled
+
 # Flat acceleration for mouse passthrough
 input "48879:57005:Mouse_passthrough" accel_profile flat
 input "48879:57005:Mouse_passthrough_(absolute)" accel_profile flat
+input "9011:26214:ydotoold_virtual_device" accel_profile flat
 
 # Keybinding to launch a terminal (useful for debugging)
 bindsym Mod4+Return exec foot

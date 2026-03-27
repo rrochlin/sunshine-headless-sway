@@ -34,7 +34,7 @@ cd sunshine-headless-sway
 
 The install script will:
 - Install missing dependencies (`sway`, `swaybg`, `xdg-desktop-portal-wlr`) via pacman or apt
-- Auto-detect your desktop environment (GNOME or KDE) for input isolation
+- Auto-detect your desktop environment (GNOME, KDE, or Hyprland) for input isolation
 - Auto-detect your Sunshine installation path
 - Detect the correct Wayland display number and user ID
 - Template all config files with your system's paths
@@ -141,12 +141,15 @@ Uses the `mutter-device-ignore` property — a targeted GNOME-specific mechanism
 ACTION=="add|change", SUBSYSTEM=="input", ATTRS{id/vendor}=="beef", ATTRS{id/product}=="dead", ENV{mutter-device-ignore}="1"
 ```
 
-#### KDE (KWin)
+#### KDE (KWin) / Hyprland / Other compositors
 
-KWin has no equivalent to `mutter-device-ignore`. Instead, the udev rule strips `ID_INPUT` tags so KWin never discovers the devices as inputs:
+These compositors have no equivalent to `mutter-device-ignore`. Instead, the udev rule strips `ID_INPUT` tags so the host compositor never discovers Sunshine virtual devices as inputs:
 
 ```udev
 ACTION=="add|change", SUBSYSTEM=="input", ATTRS{id/vendor}=="beef", ATTRS{id/product}=="dead", ENV{ID_INPUT}="", ENV{ID_INPUT_KEYBOARD}="", ENV{ID_INPUT_MOUSE}="", ENV{ID_INPUT_TOUCHPAD}=""
+
+# Additional rule for newer ydotoold virtual device path (0x2333:0x6666)
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{id/vendor}=="2333", ATTRS{id/product}=="6666", ENV{ID_INPUT}="", ENV{ID_INPUT_KEYBOARD}="", ENV{ID_INPUT_MOUSE}="", ENV{ID_INPUT_TOUCHPAD}=""
 ```
 
 > **Note**: The KDE method also works for GNOME and other compositors, but is more aggressive — it hides the devices from *all* desktop tools (e.g., Settings panels). The `mutter-device-ignore` method is preferred for GNOME since it's more targeted.
@@ -155,7 +158,7 @@ ACTION=="add|change", SUBSYSTEM=="input", ATTRS{id/vendor}=="beef", ATTRS{id/pro
 
 - The **udev rule** prevents the host compositor from claiming Sunshine's virtual inputs (method varies by DE, see above)
 - The headless Sway uses `WLR_BACKENDS=headless,libinput` with `LIBSEAT_BACKEND=noop` and runs under the `input` group via `sg` to access input devices without a logind seat
-- The **Sway config** disables all physical host devices and only enables Sunshine's passthrough devices, so your physical keyboard and mouse don't leak into the streaming session
+- The **Sway config** disables all physical host devices and only enables Sunshine virtual devices (`0xBEEF:0xDEAD` and `ydotoold` when present), so your physical keyboard and mouse don't leak into the streaming session
 - Gamepads are read directly by Steam via evdev, bypassing the compositor entirely
 
 #### Switching DE method manually

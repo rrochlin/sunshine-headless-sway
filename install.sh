@@ -55,7 +55,7 @@ detect_de() {
 
     if [[ "$de" == *"gnome"* ]] || [[ "$de" == *"unity"* ]] || [[ "$de" == *"budgie"* ]]; then
         echo "gnome"
-    elif [[ "$de" == *"kde"* ]] || [[ "$de" == *"plasma"* ]]; then
+    elif [[ "$de" == *"kde"* ]] || [[ "$de" == *"plasma"* ]] || [[ "$de" == *"hypr"* ]]; then
         echo "kde"
     elif command -v mutter &>/dev/null; then
         echo "gnome"
