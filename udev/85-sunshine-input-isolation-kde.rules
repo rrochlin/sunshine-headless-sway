@@ -5,5 +5,6 @@
 # Legacy Sunshine passthrough VID:PID (0xBEEF:0xDEAD)
 ACTION=="add|change", SUBSYSTEM=="input", ATTRS{id/vendor}=="beef", ATTRS{id/product}=="dead", ENV{ID_INPUT}="", ENV{ID_INPUT_KEYBOARD}="", ENV{ID_INPUT_MOUSE}="", ENV{ID_INPUT_TOUCHPAD}="", ENV{ID_INPUT_TOUCHSCREEN}="", ENV{ID_INPUT_TABLET}="", ENV{ID_INPUT_JOYSTICK}=""
 
-# Newer virtual input path observed in the field (ydotoold VID:PID 0x2333:0x6666)
-ACTION=="add|change", SUBSYSTEM=="input", ATTRS{id/vendor}=="2333", ATTRS{id/product}=="6666", ENV{ID_INPUT}="", ENV{ID_INPUT_KEYBOARD}="", ENV{ID_INPUT_MOUSE}="", ENV{ID_INPUT_TOUCHPAD}="", ENV{ID_INPUT_TOUCHSCREEN}="", ENV{ID_INPUT_TABLET}="", ENV{ID_INPUT_JOYSTICK}=""
+# Note: do not strip ID_INPUT tags for ydotoold (0x2333:0x6666).
+# On wlroots-based setups this can prevent the headless Sway session from
+# receiving virtual keyboard/mouse events.

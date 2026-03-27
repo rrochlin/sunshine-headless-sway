@@ -148,9 +148,9 @@ These compositors have no equivalent to `mutter-device-ignore`. Instead, the ude
 ```udev
 ACTION=="add|change", SUBSYSTEM=="input", ATTRS{id/vendor}=="beef", ATTRS{id/product}=="dead", ENV{ID_INPUT}="", ENV{ID_INPUT_KEYBOARD}="", ENV{ID_INPUT_MOUSE}="", ENV{ID_INPUT_TOUCHPAD}=""
 
-# Additional rule for newer ydotoold virtual device path (0x2333:0x6666)
-ACTION=="add|change", SUBSYSTEM=="input", ATTRS{id/vendor}=="2333", ATTRS{id/product}=="6666", ENV{ID_INPUT}="", ENV{ID_INPUT_KEYBOARD}="", ENV{ID_INPUT_MOUSE}="", ENV{ID_INPUT_TOUCHPAD}=""
 ```
+
+> **Important**: Do not apply `ID_INPUT` stripping to `ydotoold` devices (`0x2333:0x6666`). On wlroots-based setups this can prevent the headless Sway session from receiving keyboard/mouse input.
 
 > **Note**: The KDE method also works for GNOME and other compositors, but is more aggressive — it hides the devices from *all* desktop tools (e.g., Settings panels). The `mutter-device-ignore` method is preferred for GNOME since it's more targeted.
 
