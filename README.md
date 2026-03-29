@@ -121,6 +121,14 @@ Sway creates its IPC socket at the path specified by `SWAYSOCK` (`/run/user/<uid
 
 ## Troubleshooting
 
+### NVIDIA + Hyprland field notes
+
+If you are using a Hyprland primary desktop on proprietary NVIDIA drivers, read [docs/nvidia-hyprland-notes.md](docs/nvidia-hyprland-notes.md). In short:
+
+- do not strip `ID_INPUT` tags from `ydotoold` devices on Hyprland
+- the repo's default `wlr` headless capture path may still underperform on some NVIDIA systems even when NVENC is available
+- a DRM-backed remote-only Wayland session with Sunshine `capture = kms` is the next fallback architecture if you hit that limitation
+
 ### Blank display / error code -1
 
 - Check `~/.config/sunshine/sunshine.log` for `Frame capture failed`
